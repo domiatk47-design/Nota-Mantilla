@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distribuidora Mantilla - Notas</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 10px; background-color: #f4f4f4; margin: 0; }
+        .app-container { max-width: 400px; margin: 0 auto; background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        h2 { text-align: center; margin: 0 0 15px 0; color: #333; }
+        label { font-weight: bold; display: block; margin-top: 10px; font-size: 14px; }
+        input, select { width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; }
+        .btn { width: 100%; padding: 12px; margin-top: 15px; border: none; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .btn-add { background-color: #28a745; color: white; }
+        .btn-print { background-color: #007bff; color: white; }
+        .btn-clear { background-color: #dc3545; color: white; }
+        .item-list { margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px; }
+        .item-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; padding: 5px 0; border-bottom: 1px dashed #eee; }
+        .item-info { flex: 1; display: flex; justify-content: space-between; margin-right: 10px; }
+        .btn-eliminar { background-color: #ff4444; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; font-size: 12px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+        .btn-eliminar:hover { background-color: #cc0000; }
+        .total-display { font-weight: bold; font-size: 18px; text-align: right; margin-top: 10px; }
+        #otro-producto-container { display: none; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <h2>DISTRIBUIDORA "MANTILLA"</h2>
+    
+    <label>Número de Nota:</label>
+    <input type="text" id="nro-nota" value="N001-00000001">
+
+    <label>Nombre del Cliente:</label>
+    <input type="text" id="cliente" placeholder="Escribe el nombre del cliente">
+
+    <div style="border: 1px solid #ddd; padding: 10px; margin-top: 15px; border-radius: 4px; background: #fafafa;">
+        <label>Nombre del Producto:</label>
+        <input type="text" id="prod-busqueda" list="lista-productos" placeholder="Escribe para buscar..." oninput="verificarProducto()">
+        <datalist id="lista-productos">
+            <option value="BALON GLP 10 KG - SOLGAS">
+            <option value="BALON GLP 10 KG - AHORRAGAS">
+            <option value="BALON GLP 10KG - ZETAGAS">
+            <option value="BALON GLP 45KG - SOLGAS">
+            <option value="AGUAFIEL 20 LT.">
+            <option value="AGUA LIVIA 20 LT.">
+            <option value="AGUA PRIMAVERA 20LT.">
+            <option value="CAJ PILSEN TRUJILLO 620ML">
+            <option value="CAJ PILSEN CALLAO 630ML">
+            <option value="CAJ CUZQUEÑA NEGRA 620ML">
+            <option value="CAJ CUZQUEÑA TRIGO 620ML">
+            <option value="SIX PACK PILSEN TRUJILLO 355ML">
+            <option value="SIX PACK PILSEN CALLAO 355ML">
+            <option value="SIX PACK CUZQUEÑA NEGRA 355ML">
+            <option value="SIX PACK CUZQUEÑA TRIGO 355ML">
+            <option value="SIX PACK MIKE'S 355 ML">
+            <option value="PAQ AGUAFIEL 650 ML">
+            <option value="PAQ AGUAFIEL 2.5LT.">
+            <option value="PAQ AGUAFIEL 7LT.">
+            <option value="PAQ AGUA SAN LUIS 750ML">
+            <option value="PAQ INKACOLA 600ML">
+            <option value="PAQ INKACOLA 1.5LT.">
+            <option value="PAQ INKACOLA 3LT.">
+            <option value="PAQ COCA-COLA 600ML">
+            <option value="PAQ COCA-COLA 1.5LT.">
+            <option value="PAQ COCA-COLA 3LT.">
+            <option value="CAJ INKACOLA 1LT.">
+            <option value="CAJ COCA-COLA 1LT.">
+            <option value="PAQ ORO 400ML">
+            <option value="PAQ BIGCOLA 400ML">
+            <option value="PAQ ORO 1.5LT.">
+            <option value="PAQ BIGCOLA 1.5LT.">
+            <option value="PAQ ORO 3LT.">
+            <option value="PAQ BIGCOLA 3LT.">
+            <option value="PAQ GUARANÁ 450ML">
+            <option value="PAQ GUARANÁ 3LT.">
+            <option value="PAQ VOLT 300ML">
+            <option value="PAQ SPORADE 500ML">
+            <option value="PAQ MATIN PAWER 330ML">
+            <option value="OTRO">
+        </datalist>
+        
+        <div id="otro-producto-container">
+            <input type="text" id="prod-nombre-otro" placeholder="Escribe el nombre del producto">
+        </div>
+
+        <label>Cantidad:</label>
+        <input type="number" id="prod-cantidad" value="1" min="1" step="1">
+
+        <label>Precio Unitario (S/):</label>
+        <input type="number" id="prod-precio" placeholder="0.00" min="0" step="0.10">
+
+        <button type="button" class="btn btn-add" onclick="agregarProducto()">+ Agregar Producto</button>
+    </div>
+
+    <div class="item-list" id="lista-pantalla"></div>
+    <div class="total-display" id="total-pantalla"></div>
+
+    <button type="button" class="btn btn-print" onclick="descargarPDF()">💾 Descargar Nota en PDF</button>
+    <button type="button" class="btn btn-clear" onclick="limpiarLista()">🗑️ Limpiar Lista</button>
+</div>
+
+<script>
+    const productosDisponibles = [
+        "BALON GLP 10 KG - SOLGAS",
+        "BALON GLP 10 KG - AHORRAGAS",
+        "BALON GLP 10KG - ZETAGAS",
+        "BALON GLP 45KG - SOLGAS",
+        "AGUAFIEL 20 LT.",
+        "AGUA LIVIA 20 LT.",
+        "AGUA PRIMAVERA 20LT.",
+        "CAJ PILSEN TRUJILLO 620ML",
+        "CAJ PILSEN CALLAO 630ML",
+        "CAJ CUZQUEÑA NEGRA 620ML",
+        "CAJ CUZQUEÑA TRIGO 620ML",
+        "SIX PACK PILSEN TRUJILLO 355ML",
+        "SIX PACK PILSEN CALLAO 355ML",
+        "SIX PACK CUZQUEÑA NEGRA 355ML",
+        "SIX PACK CUZQUEÑA TRIGO 355ML",
+        "SIX PACK MIKE'S 355 ML",
+        "PAQ AGUAFIEL 650 ML",
+        "PAQ AGUAFIEL 2.5LT.",
+        "PAQ AGUAFIEL 7LT.",
+        "PAQ AGUA SAN LUIS 750ML",
+        "PAQ INKACOLA 600ML",
+        "PAQ INKACOLA 1.5LT.",
+        "PAQ INKACOLA 3LT.",
+        "PAQ COCA-COLA 600ML",
+        "PAQ COCA-COLA 1.5LT.",
+        "PAQ COCA-COLA 3LT.",
+        "CAJ INKACOLA 1LT.",
+        "CAJ COCA-COLA 1LT.",
+        "PAQ ORO 400ML",
+        "PAQ BIGCOLA 400ML",
+        "PAQ ORO 1.5LT.",
+        "PAQ BIGCOLA 1.5LT.",
+        "PAQ ORO 3LT.",
+        "PAQ BIGCOLA 3LT.",
+        "PAQ GUARANÁ 450ML",
+        "PAQ GUARANÁ 3LT.",
+        "PAQ VOLT 300ML",
+        "PAQ SPORADE 500ML",
+        "PAQ MATIN PAWER 330ML"
+    ];
+
+    let productosAgregados = [];
+
+    function verificarProducto() {
+        const busqueda = document.getElementById('prod-busqueda').value.trim();
+        const otroContainer = document.getElementById('otro-producto-container');
+        const inputOtro = document.getElementById('prod-nombre-otro');
+        
+        if (busqueda === "" || productosDisponibles.includes(busqueda)) {
+            otroContainer.style.display = 'none';
+            inputOtro.value = '';
+        } else {
+            otroContainer.style.display = 'block';
+            inputOtro.value = busqueda;
+        }
+    }
+
+    function agregarProducto() {
+        const busquedaInput = document.getElementById('prod-busqueda');
+        const cantInput = document.getElementById('prod-cantidad');
+        const precioInput = document.getElementById('prod-precio');
+        
+        let nombre = busquedaInput.value.trim();
+        
+        if (!nombre) {
+            alert("Escribe o selecciona un producto.");
+            return;
+        }
+        
+        if (!productosDisponibles.includes(nombre)) {
+            const otroInput = document.getElementById('prod-nombre-otro');
+            if (otroInput.value.trim() === '') {
+                alert("El producto no está en la lista. Usa el campo 'OTRO' para ingresarlo manualmente.");
+                return;
+            }
+            nombre = otroInput.value.trim();
+            if (!nombre) {
+                alert("Escribe el nombre del producto en el campo 'OTRO'.");
+                return;
+            }
+        }
+        
+        const cantidad = parseInt(cantInput.value);
+        const precioNum = parseFloat(precioInput.value);
+        
+        if (isNaN(cantidad) || cantidad <= 0) {
+            alert("La cantidad debe ser un número entero positivo.");
+            return;
+        }
+        if (isNaN(precioNum) || precioNum < 0) {
+            alert("Ingresa un precio válido mayor o igual a cero.");
+            return;
+        }
+
+        const total = (precioNum * cantidad).toFixed(2);
+        productosAgregados.push({ cantidad, nombre, precio: precioNum.toFixed(2), total });
+        actualizarListaPantalla();
+        
+        busquedaInput.value = '';
+        document.getElementById('otro-producto-container').style.display = 'none';
+        document.getElementById('prod-nombre-otro').value = '';
+        cantInput.value = 1;
+        precioInput.value = '';
+        busquedaInput.focus();
+    }
+
+    function actualizarListaPantalla() {
+        const lista = document.getElementById('lista-pantalla');
+        const totalElem = document.getElementById('total-pantalla');
+        
+        if (productosAgregados.length === 0) {
+            lista.innerHTML = '<i>No hay productos agregados.</i>';
+            totalElem.textContent = '';
+            return;
+        }
+
+        let html = '<b>Productos en la nota:</b>';
+        let totalVenta = 0;
+        productosAgregados.forEach((item, index) => {
+            html += `
+                <div class="item-row">
+                    <div class="item-info">
+                        <span>${item.cantidad} - ${item.nombre}</span>
+                        <span>S/ ${item.total}</span>
+                    </div>
+                    <button class="btn-eliminar" onclick="eliminarProducto(${index})" title="Eliminar producto">✖</button>
+                </div>`;
+            totalVenta += parseFloat(item.total);
+        });
+        lista.innerHTML = html;
+        totalElem.textContent = `Total: S/ ${totalVenta.toFixed(2)}`;
+    }
+
+    // Nueva función para eliminar un producto específico
+    function eliminarProducto(index) {
+        if (confirm("¿Eliminar este producto de la lista?")) {
+            productosAgregados.splice(index, 1);
+            actualizarListaPantalla();
+        }
+    }
+
+    function limpiarLista() {
+        if (productosAgregados.length === 0) return;
+        if (confirm("¿Eliminar todos los productos de la lista?")) {
+            productosAgregados = [];
+            actualizarListaPantalla();
+        }
+    }
+
+    function dividirTextoEnLineas(texto, maxCaracteres) {
+        if (texto.length <= maxCaracteres) return [texto];
+        let puntoCorte = texto.lastIndexOf(' ', maxCaracteres);
+        if (puntoCorte === -1) puntoCorte = maxCaracteres;
+        const linea1 = texto.substring(0, puntoCorte);
+        const resto = texto.substring(puntoCorte).trim();
+        if (resto.length > maxCaracteres) {
+            return [linea1, resto.substring(0, maxCaracteres)];
+        }
+        return [linea1, resto];
+    }
+
+    function descargarPDF() {
+        if(productosAgregados.length === 0) {
+            alert("Agrega al menos un producto antes de guardar.");
+            return;
+        }
+        
+        const { jsPDF } = window.jspdf;
+        const maxCaracteres = 22;
+        const alturaLineaSimple = 12;
+        const alturaLineaDoble = 22;
+        
+        let alturaTotalFilas = 0;
+        let productosConLineas = [];
+        
+        productosAgregados.forEach(item => {
+            const lineas = dividirTextoEnLineas(item.nombre, maxCaracteres);
+            productosConLineas.push({ ...item, lineas });
+            alturaTotalFilas += (lineas.length === 1 ? alturaLineaSimple : alturaLineaDoble);
+        });
+        
+        const alturaBase = 300;
+        const alturaPDF = alturaBase + alturaTotalFilas + 20;
+        
+        const doc = new jsPDF({
+            orientation: 'portrait',
+            unit: 'pt',
+            format: [226, alturaPDF]
+        });
+
+        const nroNota = document.getElementById('nro-nota').value.trim() || "S/N";
+        const cliente = document.getElementById('cliente').value.trim() || "PÚBLICO EN GENERAL";
+        const fecha = new Date().toLocaleDateString('es-PE');
+        const hora = new Date().toLocaleTimeString('es-PE', {hour: '2-digit', minute:'2-digit'});
+
+        doc.setFont("courier", "bold");
+        doc.setFontSize(12);
+        doc.text("DISTRIBUIDORA \"MANTILLA\"", 113, 20, { align: "center" });
+        
+        doc.setFont("courier", "normal");
+        doc.setFontSize(10);
+        doc.text("--------------------------------", 113, 32, { align: "center" });
+        doc.setFont("courier", "bold");
+        doc.text("NOTA DE VENTA", 113, 45, { align: "center" });
+        
+        doc.setFont("courier", "normal");
+        doc.text(`WHATSAPP: 963980412`, 12, 60);
+        doc.text(`NOTA:     ${nroNota}`, 12, 75);
+        doc.text(`FECHA:    ${fecha} ${hora}`, 12, 90);
+        doc.text(`CLIENTE:  ${cliente.toUpperCase()}`, 12, 105);
+        doc.text("--------------------------------", 113, 115, { align: "center" });
+
+        doc.setFontSize(7);
+        const colCantRight = 30;      
+        const colProdLeft = 34;       
+        const colPUnitRight = 170;    
+        const colTotalRight = 216;    
+
+        doc.setFont("courier", "bold");
+        doc.text("CANT", colCantRight, 125, { align: "right" });
+        doc.text("PRODUCTO", colProdLeft, 125);
+        doc.text("P.UNIT", colPUnitRight, 125, { align: "right" });
+        doc.text("TOTAL", colTotalRight, 125, { align: "right" });
+        doc.setFont("courier", "normal");
+        doc.text("--------------------------------", 113, 130, { align: "center" });
+
+        let y = 140;
+        let totalVenta = 0;
+
+        productosConLineas.forEach(item => {
+            totalVenta += parseFloat(item.total);
+            doc.text(String(item.cantidad), colCantRight, y, { align: "right" });
+            
+            if (item.lineas.length === 1) {
+                doc.text(item.lineas[0], colProdLeft, y);
+                doc.text(item.precio, colPUnitRight, y, { align: "right" });
+                doc.text(item.total, colTotalRight, y, { align: "right" });
+                y += alturaLineaSimple;
+            } else {
+                doc.text(item.lineas[0], colProdLeft, y);
+                doc.text(item.lineas[1], colProdLeft, y + 10);
+                doc.text(item.precio, colPUnitRight, y + 5, { align: "right" });
+                doc.text(item.total, colTotalRight, y + 5, { align: "right" });
+                y += alturaLineaDoble;
+            }
+        });
+
+        doc.text("--------------------------------", 113, y, { align: "center" });
+        y += 12;
+        
+        doc.setFontSize(10);
+        doc.setFont("courier", "bold");
+        doc.text(`TOTAL VENTA:       S/ ${totalVenta.toFixed(2)}`, 12, y);
+        y += 22;
+        
+        doc.setFont("courier", "normal");
+        doc.setFontSize(9);
+        doc.text("SIRVASE CANJEAR POR BOLETA O", 113, y, { align: "center" });
+        y += 11;
+        doc.text("FACTURA.", 113, y, { align: "center" });
+        y += 14;
+        doc.text("TODO RECLAMO SERA CON SU", 113, y, { align: "center" });
+        y += 11;
+        doc.text("TICKET.", 113, y, { align: "center" });
+        y += 11;
+        doc.text("MAXIMO 7 DIAS.", 113, y, { align: "center" });
+        y += 18;
+        doc.text("GRACIAS POR SU PREFERENCIA", 113, y, { align: "center" });
+        y += 11;
+        doc.text("--------------------------------", 113, y, { align: "center" });
+        
+        const blob = doc.output('blob');
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `Nota_${nroNota}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+</script>
+
+</body>
+</html>
